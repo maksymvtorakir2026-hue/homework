@@ -1,33 +1,33 @@
 class Musician:
-
     def __init__(self, name="Невідомий виконавець", fee=0, age=0):
-        if fee < 0:
-            raise ValueError("Гонорар не може бути від'ємним")
-        if age < 0:
-            raise ValueError("Вік не може бути від'ємним")
+        self.name = name
+        self.fee = fee
+        self.age = age
 
-        self.__name = name
-        self.__fee = fee
-        self.__age = age
-
-    def get_name(self):
+    @property
+    def name(self):
         return self.__name
 
-    def set_name(self, name):
+    @name.setter
+    def name(self, name):
         self.__name = name
 
-    def get_fee(self):
+    @property
+    def fee(self):
         return self.__fee
 
-    def set_fee(self, fee):
+    @fee.setter
+    def fee(self, fee):
         if fee < 0:
             raise ValueError("Гонорар не може бути від'ємним")
         self.__fee = fee
 
-    def get_age(self):
+    @property
+    def age(self):
         return self.__age
 
-    def set_age(self, age):
+    @age.setter
+    def age(self, age):
         if age < 0:
             raise ValueError("Вік не може бути від'ємним")
         self.__age = age
@@ -41,12 +41,8 @@ class Musician:
             f"fee={self.__fee!r}, age={self.__age!r})"
         )
 
-    def __del__(self):
-        print(f"Об'єкт «{self.__name}» знищено")
-
 
 class MusicFestival:
-
     def __init__(self, budget=0, musicians=None):
         if budget < 0:
             raise ValueError("Бюджет не може бути від'ємним")
@@ -57,22 +53,24 @@ class MusicFestival:
         for musician in musicians or []:
             self.add_musician(musician)
 
-    def get_budget(self):
+    @property
+    def budget(self):
         return self.__budget
 
-    def set_budget(self, budget):
+    @budget.setter
+    def budget(self, budget):
         if budget < 0:
             raise ValueError("Бюджет не може бути від'ємним")
         if budget < self.get_total_fees():
             raise ValueError("Гонорар перевищує бюджет")
         self.__budget = budget
 
-
-    def get_musicians(self):
+    @property
+    def musicians(self):
         return self.__musicians.copy()
 
     def get_total_fees(self):
-        return sum(musician.get_fee() for musician in self.__musicians)
+        return sum(musician.fee for musician in self.__musicians)
 
     def get_remaining_budget(self):
         return self.__budget - self.get_total_fees()
@@ -81,20 +79,20 @@ class MusicFestival:
         if not isinstance(musician, Musician):
             raise TypeError("До фестивалю можна додавати лише об'єкти Musician")
 
-        if musician.get_fee() > self.get_remaining_budget():
+        if musician.fee > self.get_remaining_budget():
             print(
-                f"Не додано {musician.get_name()}: "
+                f"Не додано {musician.name}: "
                 "не вистачає бюджету."
             )
             return False
 
         self.__musicians.append(musician)
-        print(f"Додано виконавця: {musician.get_name()}")
+        print(f"Додано виконавця: {musician.name}")
         return True
 
     def remove_musician(self, name):
-        for musician in self.__musicians:
-            if musician.get_name() == name:
+        for musician in self.__musicians.copy():
+            if musician.name == name:
                 self.__musicians.remove(musician)
                 print(f"Видалено виконавця: {name}")
                 return True
@@ -104,7 +102,7 @@ class MusicFestival:
 
     def __str__(self):
         names = ", ".join(
-            musician.get_name() for musician in self.__musicians
+            musician.name for musician in self.__musicians
         ) or "поки немає"
 
         return (
@@ -119,9 +117,6 @@ class MusicFestival:
             f"MusicFestival(budget={self.__budget!r}, "
             f"musicians={self.__musicians!r})"
         )
-
-    def __del__(self):
-        pass
 
 
 def main():
@@ -138,7 +133,7 @@ def main():
     print(festival)
 
     print("\nДетальна інформація про запрошених виконавців:")
-    for musician in festival.get_musicians():
+    for musician in festival.musicians:
         print(musician)
 
     festival.add_musician(
